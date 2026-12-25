@@ -10,7 +10,7 @@ const pad=n=>String(n).padStart(2,"0");
 const persist=()=>{try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{toast("本浏览器无法保存进度；当前页面仍可学习。")}};
 function toast(t){const box=$("#toast");box.textContent=t;box.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.remove("show"),2400)}
 function moduleFor(i){return modules.find(m=>i>=m.range[0]&&i<=m.range[1])}
-function goto(r){ const h=r==="overview"?"overview":typeof r==="number"?"lesson-"+r:r; if(location.hash.slice(1)===h){render()}else location.hash=h;closeSidebar()}
+function goto(r){ const h=r==="overview"?"overview":typeof r==="number"?"deep-"+r:r; if(location.hash.slice(1)===h){render()}else location.hash=h;closeSidebar()}
 function closeSidebar(){ $("#sidebar").classList.remove("open");$("#backdrop").classList.remove("show");$("#menu-toggle").setAttribute("aria-expanded","false") }
 function toggleSidebar(){const open=$("#sidebar").classList.toggle("open");$("#backdrop").classList.toggle("show",open);$("#menu-toggle").setAttribute("aria-expanded",String(open))}
 function updateProgress(){const n=new Set(state.completed).size;$("#side-count").textContent=n+"/30";$("#side-progress").style.width=(n/30*100)+"%"}
@@ -90,9 +90,33 @@ function download(name,text){const url=URL.createObjectURL(new Blob([text],{type
 function glossary(){return '<div class="content"><div class="lesson-heading"><div class="eyebrow">学习工具</div><h1>术语词典</h1><p class="lead">从英文缩写到中文含义，按关键词查找相关课程。</p></div><input class="filter" id="term-filter" type="search" placeholder="搜索 LLM、MCP、Token…" aria-label="搜索术语"><section class="panel"><table class="terms-table"><thead><tr><th>术语</th><th>释义</th><th>相关课</th></tr></thead><tbody id="glossary-results"></tbody></table></section></div>'}
 function renderTerms(q=""){const m=new Map();lessons.forEach((l,i)=>l.terms.forEach(t=>{const key=t[0].toLowerCase();if(!m.has(key))m.set(key,{term:t[0],desc:t[1],ns:[]});m.get(key).ns.push(i+1)}));const rows=[...m.values()].filter(t=>(t.term+" "+t.desc).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.term.localeCompare(b.term));$("#glossary-results").innerHTML=rows.map(t=>'<tr><td>'+esc(t.term)+'</td><td>'+esc(t.desc)+'</td><td>'+t.ns.map(n=>'<button class="text-button" data-route="'+n+'">'+pad(n)+'</button>').join("")+'</td></tr>').join("")||'<tr><td colspan="3">未找到匹配术语。</td></tr>'}
 function notesPage(){const ns=Object.keys(state.notes).map(Number).filter(n=>n>=1&&n<=30&&state.notes[n]?.trim()).sort((a,b)=>a-b);return '<div class="content"><div class="lesson-heading"><div class="eyebrow">学习工具</div><h1>我的笔记</h1><p class="lead">你用自己的话记录的理解、实验结果与问题。笔记保存在当前浏览器，可导出到 Obsidian 或其他 Markdown 工具。</p><button class="button secondary" id="export-all" '+(!ns.length?'disabled':'')+'>导出我的笔记</button></div><section class="panel">'+(ns.length?ns.map(n=>'<div class="notes-entry"><div><h3>第 '+pad(n)+' 课 · '+esc(lessons[n-1].title)+'</h3><p>'+esc(state.notes[n])+'</p></div><button class="button secondary small" data-route="'+n+'">查看课程</button></div>').join(""):'<div class="empty">暂时没有个人笔记。打开任意课程，在“术语与学习笔记”中记录并保存。</div>')+'</section></div>'}
-let jumpLab=false;
+function easyExample(n,i){
+ const [,question,outcome]=window.easyLessons[n-1].examples[i];
+ if(n===1)return '<div class="weather '+(i?'snow':'rain')+'"><div class="cloud" aria-hidden="true"><i></i><i></i><i></i></div><p>'+esc(question)+'<strong>'+esc(outcome)+'</strong></p></div>';
+ return '<p class="say">'+esc(question)+'</p><p class="result">'+esc(outcome)+'</p>';
+}
+function easyPage(n){
+ const c=window.easyLessons[n-1];
+ const opts=window.easyLessons.map((it,j)=>'<option value="'+(j+1)+'" '+(j+1===n?'selected':'')+'>'+pad(j+1)+'　'+esc(it.title)+'</option>').join('');
+ return '<div class="easy-wrap"><header class="easy-head"><strong>AI 进阶实验室</strong><label class="chooser">选课　⌄<select id="choose-easy" aria-label="选择课程">'+opts+'</select></label></header>'+
+ '<article class="easy"><div class="counter">第 '+n+' 课　/　共 30 课</div><h1>'+esc(c.title)+'</h1><p class="ein">'+esc(c.intro)+'</p>'+
+ '<section class="try-easy"><h2>'+esc(c.ask)+'</h2><div class="echoices">'+c.examples.map(([a],i)=>'<button aria-pressed="'+(i===0)+'" data-sample="'+i+'">'+esc(a)+'</button>').join('')+'</div><div id="easy-example" aria-live="polite">'+easyExample(n,0)+'</div></section>'+
+ '<p class="epoint">'+esc(c.point)+'</p><details class="eprompt"><summary>想自己试试？看这句提示词</summary><p>'+esc(c.prompt)+'</p><button class="text-button" id="copy-easy">复制这句话</button></details>'+
+ '<nav class="enav" aria-label="课程翻页">'+(n>1?'<a href="#lesson-'+(n-1)+'">上一课</a>':'')+'<a class="enext" href="#'+(n<30?'lesson-'+(n+1):'lesson-1')+'">'+(n<30?'下一课':'回到第一课')+'　→</a></nav>'+
+ '<footer class="efoot"><a href="#deep-'+n+'">看本课详细讲解和实验</a></footer></article></div>';
+}
+let jumpLab=false,easyNumber=1;
+
 function render(){
- const h=location.hash.slice(1),match=h.match(/^lesson-(\d+)$/);route=match&&+match[1]>=1&&+match[1]<=30?+match[1]:["glossary","notes"].includes(h)?h:"overview";
+ const h=location.hash.slice(1),simple=h.match(/^lesson-([1-9]|[12][0-9]|30)$/);
+ const isSimple=!!simple||!h;
+ document.body.classList.toggle("simple",isSimple);
+ if(isSimple){
+  route="easy";easyNumber=simple?Number(simple[1]):Number.isInteger(state.easyLast)&&state.easyLast>=1&&state.easyLast<=30?state.easyLast:1;
+  state.easyLast=easyNumber;persist();view.innerHTML=easyPage(easyNumber);document.title=window.easyLessons[easyNumber-1].title+" | AI 进阶实验室";
+  window.scrollTo(0,0);return;
+ }
+ const match=h.match(/^deep-(\d+)$/);route=match&&+match[1]>=1&&+match[1]<=30?+match[1]:["glossary","notes"].includes(h)?h:"overview";
  quizAnswers={};quizSubmitted=false;
  if(typeof route==="number"){state.last=route;persist();collapsed.delete(modules.indexOf(moduleFor(route)));$("#breadcrumb").textContent=moduleFor(route).title+" / 第 "+pad(route)+" 课";view.innerHTML=lesson(route);renderQuiz();if(route===1)renderTemp();if(route===2)renderBudget();document.title="第 "+pad(route)+" 课 · "+lessons[route-1].title+" | AI 进阶实验室"}
  else {$("#breadcrumb").textContent="学习中心 / "+(route==="overview"?"课程总览":route==="glossary"?"术语词典":"我的笔记");view.innerHTML=route==="glossary"?glossary():route==="notes"?notesPage():overview();if(route==="glossary")renderTerms();document.title="AI 进阶实验室 · "+(route==="overview"?"课程总览":route==="glossary"?"术语词典":"我的笔记")}
@@ -101,6 +125,13 @@ function render(){
 function refreshLessonStatus(){const y=window.scrollY,n=route;const savedAnswers=quizAnswers,savedSubmitted=quizSubmitted;const note=$("#personal-note")?.value;view.innerHTML=lesson(n);if(note!==undefined)$("#personal-note").value=note;quizAnswers=savedAnswers;quizSubmitted=savedSubmitted;renderQuiz();if(n===1)renderTemp();if(n===2)renderBudget();renderNav();window.scrollTo(0,y)}
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
+ if(b.id==="to-easy"){goto("lesson-"+(typeof route==="number"?route:state.easyLast||1));return}
+ if(route==="easy"&&b.dataset.sample!==undefined){
+  const i=Number(b.dataset.sample);
+  for(const j of [0,1])$('[data-sample="'+j+'"]').setAttribute("aria-pressed",String(i===j));
+  $("#easy-example").innerHTML=easyExample(easyNumber,i);return
+ }
+ if(b.id==="copy-easy"){copyText(window.easyLessons[easyNumber-1].prompt);return}
  if(b.dataset.try){jumpLab=true;goto(+b.dataset.try);return}
  if(b.dataset.route!==undefined){const r=b.dataset.route;goto(/^\d+$/.test(r)?Number(r):r);return}
  if(b.dataset.module!==undefined){const i=Number(b.dataset.module);collapsed.has(i)?collapsed.delete(i):collapsed.add(i);renderNav();return}
@@ -115,7 +146,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{
  const t=e.target;if(t.id==="search"){query=t.value;renderNav()}else if(t.id==="temperature")renderTemp();else if(["history","files","reply"].includes(t.id))renderBudget();else if(t.id==="term-filter")renderTerms(t.value)
 });
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.practice!==undefined&&typeof route==="number"){const d=lessons[route-1].deep,i=Number(t.dataset.practice);if(!Number.isInteger(i)||i<0||i>=d.steps.length)return;const a=Array.isArray(state.practiceChecks[route])?state.practiceChecks[route]:[];a[i]=t.checked;state.practiceChecks[route]=a;$("#practice-count").textContent=d.steps.filter((_,k)=>a[k]).length+" / "+d.steps.length;persist();return}if(t.dataset.question!==undefined&&!quizSubmitted){quizAnswers[Number(t.dataset.question)]=Number(t.value);const q=lessons[route-1].quiz.length;$("#submit-quiz").disabled=Object.keys(quizAnswers).length!==q;$("#answer-count").textContent=Object.keys(quizAnswers).length+"/"+q+" 已答"}});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="choose-easy"){goto("lesson-"+t.value);return}if(t.dataset.practice!==undefined&&typeof route==="number"){const d=lessons[route-1].deep,i=Number(t.dataset.practice);if(!Number.isInteger(i)||i<0||i>=d.steps.length)return;const a=Array.isArray(state.practiceChecks[route])?state.practiceChecks[route]:[];a[i]=t.checked;state.practiceChecks[route]=a;$("#practice-count").textContent=d.steps.filter((_,k)=>a[k]).length+" / "+d.steps.length;persist();return}if(t.dataset.question!==undefined&&!quizSubmitted){quizAnswers[Number(t.dataset.question)]=Number(t.value);const q=lessons[route-1].quiz.length;$("#submit-quiz").disabled=Object.keys(quizAnswers).length!==q;$("#answer-count").textContent=Object.keys(quizAnswers).length+"/"+q+" 已答"}});
 for(const type of ["input","change","click"])document.addEventListener(type,window.labKit.handle);
 $("#backdrop").addEventListener("click",closeSidebar);
 $(".skip").addEventListener("click",e=>{e.preventDefault();view.focus();view.scrollIntoView({block:"start"})});

@@ -4,7 +4,15 @@
 
 在线学习：https://zzhhch571.github.io/ai-learning-lab/
 
-## 学习方式
+## 简版
+
+首页从一句生活化的问题开始，点击两个选项对照示例。提示词默认折叠。简版单独记住上次打开的课，不改变详细版的完成记录、笔记和分数。
+
+- [简版第一课](https://zzhhch571.github.io/ai-learning-lab/#lesson-1)
+- [详细版第一课](https://zzhhch571.github.io/ai-learning-lab/#deep-1)
+- [详细课程目录](https://zzhhch571.github.io/ai-learning-lab/#overview)
+
+## 详细版学习方式
 - 全中文图文课程，适合具备 AI 应用经验、希望理解技术原理并独立完成项目的学习者；无需音频。
 - 每课包含学习目标、基础讲解、深入技术原理、流程图解、概念对比、完整实际案例、4 步实操、可复制提示词、参考结果、知识回顾、术语、测试与延伸阅读。
 - 共 184 道随堂测试题，提交后自动评分并展示答案解析。每课都有一个可直接操作的主题实验，第 1、2 课还保留拓展模拟器。
@@ -29,6 +37,7 @@ node --check docs/course.js
 node --check docs/deepen.js
 node --check docs/tutorial.js
 node --check docs/labs.js
+node --check docs/easy.js
 node --check docs/app.js
 node tests/check-curriculum.cjs
 node tests/check-render.cjs
@@ -47,6 +56,7 @@ Settings → Pages → Source: Deploy from a branch → Branch: main → /docs�
 - `docs/deepen.js`：30 课的深度课程数据、案例实操、追加题库与参考资料
 - `docs/tutorial.js`：逐课主讲稿、实验预测、结果解读与迁移问题
 - `docs/labs.js`：30 个主题实验及本地交互逻辑
+- `docs/easy.js`：30 课简明讲解及手写对照示例
 - `docs/app.js`：导航、实验、测验、学习进度与笔记
 - `tests/`：无依赖的数据验证与渲染逻辑测试
 - `AGENTS.md`：项目开发规则

@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#202c3f">
-<meta name="description" content="30 节中文 AI 进阶课程，图解、实操、笔记和测验，由基础原理走向独立项目。">
+<meta name="description" content="从简单提示词开始，每次学一个 AI 小技巧。">
 <title>AI 进阶实验室 · 30 课中文学习路径</title>
-<link rel="stylesheet" href="./style.css?v=3">
-<script defer src="./course.js?v=3"></script>
-<script defer src="./deepen.js?v=3"></script>
-<script defer src="./tutorial.js?v=3"></script>
-<script defer src="./labs.js?v=3"></script>
-<script defer src="./app.js?v=3"></script>
+<link rel="stylesheet" href="./style.css?v=4">
+<script defer src="./course.js?v=4"></script>
+<script defer src="./deepen.js?v=4"></script>
+<script defer src="./tutorial.js?v=4"></script>
+<script defer src="./labs.js?v=4"></script>
+<script defer src="./easy.js?v=4"></script>
+<script defer src="./app.js?v=4"></script>
 </head>
-<body>
+<body class="simple">
 <a class="skip" href="#main">跳转到学习内容</a>
 <div class="app">
 <aside class="sidebar" id="sidebar" aria-label="课程导航">
@@ -28,7 +29,7 @@
 </aside>
 <div id="backdrop" class="backdrop"></div>
 <main class="main" id="main">
-  <header class="topbar"><div class="top-left"><button id="menu-toggle" class="icon-button menu-toggle" aria-label="打开课程导航" aria-expanded="false">☰</button><span class="crumb" id="breadcrumb">学习中心 / 课程总览</span></div><div class="top-right"><button class="text-button" data-route="glossary">术语词典</button><button class="text-button" data-route="notes">我的笔记</button></div></header>
+  <header class="topbar"><div class="top-left"><button id="menu-toggle" class="icon-button menu-toggle" aria-label="打开课程导航" aria-expanded="false">☰</button><span class="crumb" id="breadcrumb">学习中心 / 课程总览</span></div><div class="top-right"><button id="to-easy" class="text-button">看简版</button><button class="text-button" data-route="glossary">术语词典</button><button class="text-button" data-route="notes">我的笔记</button></div></header>
   <div id="view" tabindex="-1"></div>
   <footer class="page-footer">AI 进阶实验室 · 中文自主学习课程　<span>图文学习，无需音频</span></footer>
 </main>

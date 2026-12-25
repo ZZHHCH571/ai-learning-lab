@@ -147,3 +147,47 @@
 @media(max-width:720px){.reading{padding-top:26px}.reading .article{gap:26px}.edition{font-size:12px}.reading .lesson-heading h1{margin-top:20px}.opening,.chapter p{font-size:16px;line-height:1.95}.lscreen{padding:12px}.lbar,.gantt{font-size:13px;gap:7px}.lrow{gap:9px}.lfield select,.lfield input[type=text],.lfield textarea{font-size:16px}.lab-section{padding:15px}.lab{padding:12px}.floor{font-size:13px;gap:3px}.lpath{gap:5px}.trial-links{gap:4px 12px}.trial-links strong{width:100%}.floor span{padding:17px 2px}}
 @media(prefers-reduced-motion:reduce){.lbar b,.gantt b{transition:none}}
 
+
+/* The short reading view deliberately keeps the course tree out of sight. */
+.simple .sidebar,.simple .topbar,.simple .page-footer,.simple .backdrop{display:none}
+.simple .main{margin:0;background:#fff;color:#203147}
+.easy-wrap{max-width:740px;margin:auto;padding:0 32px 34px}
+.easy-head,.enav{display:flex;align-items:center;justify-content:space-between}
+.easy-head{height:74px;border-bottom:1px solid #edf0f3;font-size:16px}
+.easy-head strong{letter-spacing:.02em}
+.chooser{position:relative;cursor:pointer;color:#465f7e;padding:8px 0 8px 16px;font-size:15px}
+.chooser select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
+.chooser:focus-within{outline:2px solid #4864b8}
+.easy{margin:44px auto 0;font-size:18px;line-height:1.85;overflow-wrap:anywhere}
+.easy h1{font-size:clamp(27px,4vw,35px);letter-spacing:-.03em;line-height:1.4;margin:8px 0 14px}
+.counter,.efoot{font-size:14px;color:#627184}
+.easy p{margin:0}
+.ein,.epoint{color:#344760}
+.try-easy{margin:25px 0 22px;padding:22px 24px;background:#f1f6fa;border-radius:16px}
+.try-easy h2{font-size:16px;font-weight:600;line-height:1.6;margin:0 0 14px;color:#3a5064}
+.echoices{display:flex;flex-wrap:wrap;gap:8px}
+.echoices button{background:#fff;border:1px solid #cedbe6;color:#2d4864;border-radius:24px;padding:7px 20px;font-size:16px;line-height:1.7}
+.echoices [aria-pressed=true]{background:#245478;color:white;border-color:#245478}
+#easy-example{margin-top:17px;white-space:pre-line}
+.easy .result{margin-top:10px;background:white;padding:12px 15px;border-radius:9px;color:#195576;font-weight:600}
+.weather{display:flex;align-items:center;gap:22px;padding:10px 0;min-height:78px}
+.weather strong{color:#18597c;border-bottom:2px solid #8abbdc}
+.cloud{width:58px;height:23px;position:relative;flex:none;border-radius:20px;background:#82acd0;margin:0 3px 5px}
+.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%;width:28px;height:28px;top:-9px;left:7px}
+.cloud:after{width:32px;height:32px;top:-15px;left:21px}
+.cloud i{position:absolute;top:28px;width:3px;height:13px;border-radius:4px;background:#4177ae;left:11px;transform:rotate(22deg)}
+.cloud i+i{left:26px;top:30px}
+.cloud i:last-child{left:42px;top:28px}
+.snow .cloud{background:#adbed7}
+.snow i{height:7px;width:7px;border-radius:50%;transform:none;background:#7188ae}
+.snow i+i{top:36px}
+.eprompt{font-size:16px;margin:20px 0 26px}
+.eprompt summary{color:#285876;cursor:pointer;padding:4px 0}
+.eprompt p{margin-top:9px;padding:14px 17px;background:#f7f8fa;border-radius:9px}
+.eprompt button{padding-left:0}
+.enav{border-top:1px solid #e8edf2;padding:20px 0 0;gap:12px}
+.enav a,.efoot a{color:#485e75;font-size:16px}
+.enav .enext{margin-left:auto;padding:10px 22px;border-radius:10px;background:#245478;color:white;font-weight:600}
+.efoot{text-align:center;padding:22px 0 0}
+.efoot a{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){.easy-wrap{padding:0 20px 28px}.easy-head{height:58px}.easy{margin-top:28px;font-size:17px}.try-easy{padding:18px 16px;margin:19px 0}.echoices button{padding:7px 13px;font-size:15px}.weather{gap:12px}.cloud{transform:scale(.85);margin-left:0}.eprompt{margin:16px 0 18px}.top-right{gap:3px}.top-right .text-button{font-size:13px;white-space:nowrap;padding:6px 4px}}
